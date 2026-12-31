@@ -26,6 +26,8 @@ struct FlightInfo
     // Route
     AirportInfo origin;
     AirportInfo destination;
+    bool scheduled_route = false;
+    bool estimated_route = false;
 
     // Aircraft
     String aircraft_code;

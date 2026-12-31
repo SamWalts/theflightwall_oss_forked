@@ -1,0 +1,10 @@
+[Unit]
+Description=FlightWall BTS historical domestic flight maintenance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/opt/theflightwall/pi_enrichment
+ExecStart=/usr/bin/python3 dataset_worker.py bts --data-dir /var/lib/flightwall/datasets --backfill-months 6 --missing-only

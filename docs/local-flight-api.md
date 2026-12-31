@@ -28,7 +28,9 @@ Each flight has:
 | `vertical_speed_fpm`, `vertical_speed_source` | Nullable signed rate; barometric preferred, otherwise geometric |
 | `registration`, `aircraft_type`, `aircraft_model`, `aircraft_reference_source` | Optional local reference data; readsb `r`/`t`/`desc` preferred |
 | `operator_name`, `operator_icao`, `operator_resolution_source` | Null until local operating-airline resolution is implemented |
-| `origin`, `destination`, `logo_path` | Null; the implemented diagnostic route resolver is not yet joined into this feed, and local assets remain pending |
+| `origin`, `destination`, `logo_path` | Normally null; optional scheduled matches or BTS estimates populate airport codes. Logo assets remain pending. |
+| `scheduled_route` | Present when a schedule database is configured. Null for no unambiguous match, otherwise contains scheduled evidence and `flight_instance_verified=false`. See [scheduled routes](schedule-routes.md). |
+| `estimated_route` | Present when BTS estimates are enabled. Null for insufficient evidence, otherwise contains a historical estimate. See [BTS estimates](bts-estimates.md). |
 
 Aircraft must have a valid hex and position, and both reception and position ages
 must be at most 15 seconds. Callsign and registry matches are optional. FAA

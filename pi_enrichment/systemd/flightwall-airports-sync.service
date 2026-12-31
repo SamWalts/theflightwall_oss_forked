@@ -1,0 +1,10 @@
+[Unit]
+Description=FlightWall OurAirports maintenance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/opt/theflightwall/pi_enrichment
+ExecStart=/usr/bin/python3 dataset_worker.py ourairports --data-dir /var/lib/flightwall/datasets

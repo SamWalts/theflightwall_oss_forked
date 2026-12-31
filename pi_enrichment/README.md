@@ -6,6 +6,8 @@ Local Raspberry Pi service that:
 - Optionally enriches `readsb/tar1090` live `aircraft.json` output.
 - Resolves received callsigns into offline reference airport sequences using CC0
   VRS standing data, with separately stored dated manual overrides.
+- Optionally resolves dated, time-windowed schedules for the live wall feed.
+  See [scheduled route import and setup](../docs/schedule-routes.md).
 
 ## Offline departure/destination lookup
 

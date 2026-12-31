@@ -1,0 +1,11 @@
+[Unit]
+Description=FlightWall pinned VRS route maintenance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/opt/theflightwall/pi_enrichment
+EnvironmentFile=/etc/flightwall/routes.env
+ExecStart=/usr/bin/python3 route_sync.py --data-dir /var/lib/flightwall/routes --revision ${ROUTE_REVISION} --scope ${ROUTE_SCOPE}

@@ -376,6 +376,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--tar1090-url", default=os.getenv("TAR1090_AIRCRAFT_URL", DEFAULT_TAR1090_URL))
     parser.add_argument("--stale-after-hours", type=int, default=int(os.getenv("STALE_AFTER_HOURS", "72")))
     parser.add_argument("--route-data-dir", type=Path, default=Path(os.getenv("ROUTE_DATA_DIR", str(DEFAULT_ROUTE_DATA_DIR))))
+    parser.add_argument("--schedule-db", type=Path, default=os.getenv("FLIGHTWALL_SCHEDULE_DB"),
+                        help="Optional local, immutable schedule database")
+    parser.add_argument("--bts-estimates-dir", type=Path, default=os.getenv("FLIGHTWALL_BTS_ESTIMATES_DIR"),
+                        help="Optional local dataset root for historical BTS route estimates")
     parser.add_argument("--route-max-excess-km", type=float, default=float(os.getenv("ROUTE_MAX_EXCESS_KM", "2000")),
                         help="Conservative route geography rejection budget; 0 disables checking")
     parser.add_argument("--log-level", default=os.getenv("LOG_LEVEL", "INFO"))
@@ -391,7 +395,9 @@ def main() -> int:
         raise ValueError("route-max-excess-km must be in 0–40000")
     EnrichmentRequestHandler.route_store = RouteStore(args.route_data_dir)
     EnrichmentRequestHandler.route_max_excess_km = args.route_max_excess_km or None
-    EnrichmentRequestHandler.feed = FlightFeed(EnrichmentRequestHandler.store, args.aircraft_path, args.tar1090_url)
+    EnrichmentRequestHandler.feed = FlightFeed(EnrichmentRequestHandler.store, args.aircraft_path, args.tar1090_url,
+                                               schedule_path=args.schedule_db, bts_dir=args.bts_estimates_dir,
+                                               route_store=EnrichmentRequestHandler.route_store)
     EnrichmentRequestHandler.tar1090_url = args.tar1090_url
     EnrichmentRequestHandler.stale_after_hours = args.stale_after_hours
 

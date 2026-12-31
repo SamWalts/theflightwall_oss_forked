@@ -284,3 +284,32 @@ settings have distinct screens; explicit `GVS` identifies geometric rate.
 City labels and observed/inferred airport events
 remain optional future enrichment, with airport-code fallbacks today. Review
 artwork remains unapproved for production.
+
+## D014 — Optional dated schedule windows
+
+Import locally supplied licensed schedule rows into a separate SQLite database.
+Use explicit offset-aware timestamps and bounded observation windows to select
+by exact operational callsign and current UTC time. The source must establish
+operating dates, timezone offsets and plausible observation windows. Reject
+overlapping different routes as unknown. A match remains scheduled and unverified.
+Publish the optional projection in the v1 feed for the current firmware, keeping
+the VRS reference and dated manual override contracts unchanged. No external
+provider or automatic live flight verification is implied.
+
+## D015 — Separate dataset maintenance workers
+
+Run downloads in opt-in systemd jobs outside the flight API. Use the existing
+VRS generation importer for pinned or explicitly resolved latest revisions.
+Import public OurAirports and retrospective BTS data into separate SQLite
+generations. Only an operator-configured licensed schedule feed can populate
+the dated live schedule layer. Historical BTS rows remain historical.
+See [worker operations](dataset-workers.md) for bounds and recovery.
+
+## D016 — Historical BTS route estimates
+
+Use free BTS history with VRS carrier mappings and MIT-licensed airport time
+zones to estimate routes by local weekday and departure window. Require three
+historical dates and 75% agreement among matching votes. Skip ambiguous
+time zones, DST transitions and carrier mappings. Label the result as an
+estimate in the feed and on the wall. Dated schedules take precedence.
+See [matching and setup](bts-estimates.md).

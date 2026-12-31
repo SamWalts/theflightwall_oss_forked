@@ -199,6 +199,11 @@ void NeoMatrixDisplay::displaySingleFlightCard(const FlightInfo &f)
         line2 = f.on_ground ? String("GROUND") : (String("ALT ") + (isnan(f.altitude_baro_ft) ? String("?") : String(f.altitude_baro_ft, 0)) + "ft");
         line2 += String(" GS ") + (isnan(f.ground_speed_kt) ? String("?") : String(f.ground_speed_kt, 0)) + "kt";
         line3 = String("VS ") + (isnan(f.vertical_speed_fpm) ? String("?") : String(f.vertical_speed_fpm, 0)) + "ft/min";
+        // Alternate the scheduled pair with vertical speed. A schedule is not live verification.
+        if (f.scheduled_route && (millis() / 4000) % 2)
+            line3 = String("SCH ") + origin + ">" + dest;
+        if (f.estimated_route && (millis() / 4000) % 2)
+            line3 = String("EST ") + origin + ">" + dest;
     }
 
     int line1MaxCols = maxCols;

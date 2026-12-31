@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for missing FlightWall BTS history weekly
+
+[Timer]
+OnCalendar=weekly
+Persistent=true
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

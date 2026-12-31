@@ -1,0 +1,11 @@
+[Unit]
+Description=FlightWall configured licensed schedule maintenance
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/opt/theflightwall/pi_enrichment
+EnvironmentFile=/etc/flightwall/schedule.env
+ExecStart=/usr/bin/python3 schedule_sync.py --url ${SCHEDULE_URL} --database /var/lib/flightwall/schedules/schedule.sqlite3 --source ${SCHEDULE_SOURCE} --license ${SCHEDULE_LICENSE}

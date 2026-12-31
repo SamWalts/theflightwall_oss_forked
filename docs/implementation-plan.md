@@ -124,6 +124,9 @@ M5 still requires physical provisioning checks. M6 covers the final visuals.
 
 Status: partial: independent Pi route slice implemented; full M1/M2 and remaining
 aircraft enrichment/integration work are pending. Original plan: steps 4 and 5.
+An optional local [scheduled-route layer](schedule-routes.md) imports explicitly
+dated windows and sends unverified scheduled pairs to the prototype wall feed.
+Real licensed data and hardware validation remain pending.
 
 - [ ] Join FAA MASTER to ACFTREF and distinguish owner, model, classification,
   registration, and ICAO designator; retain the existing MASTER-selection regressions.

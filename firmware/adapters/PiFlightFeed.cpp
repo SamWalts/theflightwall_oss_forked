@@ -69,6 +69,20 @@ bool PiFlightFeed::fetchFlights(std::vector<FlightInfo> &flights, const char *ho
         info.aircraft_display_name_short = record["aircraft_model"] | "";
         info.enrichment_source = record["aircraft_reference_source"] | "";
         info.operator_icao = record["operator_icao"] | "";
+        JsonObject schedule = record["scheduled_route"].as<JsonObject>();
+        if (!schedule.isNull() && String(schedule["kind"] | "") == "scheduled")
+        {
+            info.origin.code_icao = schedule["origin"] | "";
+            info.destination.code_icao = schedule["destination"] | "";
+            info.scheduled_route = info.origin.code_icao.length() == 4 && info.destination.code_icao.length() == 4;
+        }
+        JsonObject estimate = record["estimated_route"].as<JsonObject>();
+        if (!info.scheduled_route && !estimate.isNull() && String(estimate["kind"] | "") == "bts_estimate")
+        {
+            info.origin.code_icao = estimate["origin"] | "";
+            info.destination.code_icao = estimate["destination"] | "";
+            info.estimated_route = info.origin.code_icao.length() == 3 && info.destination.code_icao.length() == 3;
+        }
         info.airline_display_name_full = record["operator_name"] | "";
         info.altitude_baro_ft = record["altitude_baro_ft"].isNull() ? NAN : record["altitude_baro_ft"].as<double>();
         info.ground_speed_kt = record["ground_speed_kt"].isNull() ? NAN : record["ground_speed_kt"].as<double>();

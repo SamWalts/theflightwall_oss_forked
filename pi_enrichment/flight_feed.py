@@ -6,6 +6,9 @@ import sqlite3
 import threading
 import time
 import urllib.request
+from contextlib import ExitStack
+from bts_estimates import BtsEstimator
+from schedule_routes import ScheduleSession
 
 MAX_SNAPSHOT_BYTES = 4 * 1024 * 1024
 
@@ -17,11 +20,15 @@ def number(value):
 
 
 class FlightFeed:
-    def __init__(self, store, aircraft_path=None, aircraft_url=None, clock=time.time):
+    def __init__(self, store, aircraft_path=None, aircraft_url=None, clock=time.time, schedule_path=None,
+                 bts_dir=None, route_store=None):
         self.store = store
         self.aircraft_path = aircraft_path
         self.aircraft_url = aircraft_url
         self.clock = clock
+        self.schedule_path = schedule_path
+        self.bts_dir = bts_dir
+        self.route_store = route_store
         self._lock = threading.Lock()
         self._loaded_at = float('-inf')
         self._snapshot = None
@@ -50,6 +57,17 @@ class FlightFeed:
             return self._snapshot
 
     def flights(self, limit=8):
+        with ExitStack() as stack:
+            schedules = ScheduleSession(self.schedule_path)
+            stack.callback(schedules.close)
+            estimates = None
+            if self.bts_dir and self.route_store:
+                routes = stack.enter_context(self.route_store.session())
+                estimates = BtsEstimator(self.bts_dir, routes, self.clock())
+                stack.callback(estimates.close)
+            return self._flights(limit, schedules, estimates)
+
+    def _flights(self, limit, schedules, estimates):
         now = self.clock()
         snapshot = self._load()
         timestamp = snapshot['now'] if snapshot else None
@@ -99,6 +117,17 @@ class FlightFeed:
                 # Registered owner is not evidence of the operating airline.
                 operator_name=None, operator_icao=None, operator_resolution_source=None,
                 origin=None, destination=None, logo_path=None))
+            if self.schedule_path is not None:
+                route = schedules.resolve(callsign, now)
+                result['flights'][-1]['scheduled_route'] = route
+                if route:
+                    result['flights'][-1].update(origin=route['origin'], destination=route['destination'])
+            if estimates:
+                flight = result['flights'][-1]
+                route = None if flight.get('scheduled_route') else estimates.resolve(callsign)
+                flight['estimated_route'] = route
+                if route:
+                    flight.update(origin=route['origin'], destination=route['destination'])
             if len(result['flights']) >= max(1, min(limit, 8)):
                 break
         return result

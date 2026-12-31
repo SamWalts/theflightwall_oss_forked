@@ -185,6 +185,25 @@ and exports. Next: implement M2/M3 v2 and continue receiver/hardware acceptance.
 
 ## Handoff maintenance
 
+The optional [BTS estimator](bts-estimates.md) now matches historical local
+departure windows and weekdays using free airport time zones and VRS carrier
+codes. The v1 feed and firmware distinguish estimates with `EST`. Synthetic
+tests cover time windows, DST, ambiguous mappings and feed projection. Real
+BTS downloads, Pi performance and physical display remain unverified.
+
+The [dataset workers](dataset-workers.md) add opt-in maintenance jobs for VRS,
+OurAirports, BTS historical flights and a configured licensed schedule CSV.
+The FAA timer already exists. Synthetic worker tests cover publication and
+failed updates. Live downloads and Pi timer installation remain unverified.
+No current global schedule provider is configured.
+
+The optional [scheduled-route layer](schedule-routes.md) imports locally supplied
+dated schedules into SQLite and sends unambiguous scheduled pairs to the v1 feed.
+Firmware parses and labels scheduled pairs. Synthetic tests cover time offsets,
+overnight windows, ambiguity and failed imports. Licensed production schedule
+data, synchronized Pi time and physical display verification remain outstanding.
+The VRS diagnostic reference API remains independent.
+
 The [manual integration test plan](manual-integration-test-plan.md) separates
 Docker enrichment checks, Pi flight-feed replay, physical ESP32 checks and
 Product Owner screen review. It is a test procedure; execution and hardware
