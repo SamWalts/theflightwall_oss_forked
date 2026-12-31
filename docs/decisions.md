@@ -83,16 +83,18 @@ of airline identity. FAA MASTER/ACFTREF joins and compatibility behavior need te
 
 ## D007 — Runtime provisioning includes Pi settings
 
-Status: accepted requirement; BLE library/protocol selection pending M0/M5.
-Date: 2026-10-03.
+Status: implemented in source and compiled, physical acceptance pending.
 
-Versioned NVS settings and authenticated, physically enabled, time-limited BLE
-must support Wi-Fi and custom Pi host/port changes. Preserve working Wi-Fi on a
-failed change and distinguish Pi unavailability. Supply a usable local client.
+Use the ESP-IDF Bluedroid GATT and GAP APIs bundled with Arduino-ESP32 2.0.17
+on PlatformIO Espressif32 7.0.1. The physical setup button opens one two-minute
+window with Secure Connections passkey entry on the LED wall. A dedicated
+[local client](../firmware/tools/provision.py) sends bounded settings patches.
+Normal operation and setup use separate boots to limit peak memory pressure.
 
-Consequence: stock Wi-Fi-only provisioning is insufficient. Pin/test the actual
-Arduino/PlatformIO stack before choosing APIs. BLE and coexistence require hardware
-evidence; Docker and Wokwi cannot establish them.
+Store one versioned NVS record. Test changed Wi-Fi in RAM through DHCP before
+saving the whole change. Host/port-only edits preserve the existing credentials
+and work during a Pi outage. See [recovery and acceptance](../firmware/provisioning.md).
+BLE pairing, coexistence and persistence on a physical board still need evidence.
 
 ## D008 — Approved assets converted before runtime
 
@@ -252,7 +254,7 @@ facts, not proof of the full decoder/API workload on the target Pi.
 | --- | --- |
 | Actual readsb path, service user, SDR ownership, receiver coordinates and cadence? | Read-only inspection of the existing Pi in M0. |
 | ESP32 board variant, available heap, physical tile order, supply/brightness limit? | Board/wiring identification in M0; measured validation in M6. |
-| Supported Arduino core, PlatformIO versions, BLE security/custom-endpoint APIs? | Pin and build the toolchain in M0; hardware proof in M5. |
+| Supported Arduino core, PlatformIO versions, BLE security/custom-endpoint APIs? | See D007 for the compiled stack. Pairing and coexistence await board validation in M5. |
 | Can draft 0.1 schema, bounds, status/reason codes and clock recovery rules be frozen? | Review shared fixtures in M1 and record unmeasured installation/consumer budgets. Confirm cadence/clock/memory in M0/M2/M3, revising the contract explicitly if needed. |
 | Exact airline/aircraft artifacts and individually approved logos? | Version/license/attribution manifests in M4/M6. |
 | Do unknown-altitude and ground-inclusion settings behave as drafted? | Policy is in the flight contract; executable filter replay remains M2. |

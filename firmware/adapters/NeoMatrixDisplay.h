@@ -18,6 +18,7 @@ public:
     void displayFlights(const std::vector<FlightInfo> &flights) override;
     void displayMessage(const String &message);
     void showLoading();
+    void setBrightness(uint8_t value);
 
 private:
     FastLED_NeoMatrix *_matrix = nullptr;

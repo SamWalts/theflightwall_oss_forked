@@ -16,8 +16,8 @@ commands. Route regression checks use synthetic data and require no WAN.
   currently use only the Python standard library, so there is no pip install step.
 - Docker Engine/Desktop and a recent Compose version supporting `up --wait`.
 - For firmware work, PlatformIO and the dependencies in
-  [firmware/platformio.ini](firmware/platformio.ini). Versions are not fully pinned
-  yet. See the [firmware guide](firmware/README.md) for Wokwi usage.
+  [firmware/platformio.ini](firmware/platformio.ini). See the [firmware guide](firmware/README.md)
+  and [BLE instructions](firmware/provisioning.md) for client prerequisites.
 - Hardware/Pi access only for integration, provisioning, deployment, and physical
   acceptance. Fixture development needs no flight API credentials.
 
@@ -105,6 +105,13 @@ resource use remain separate acceptance work.
 
 ## Firmware build and visual checks
 
+Run the client and host C++ provisioning tests from the repository root with
+Python 3 and a C++11 compiler. They use synthetic inputs and a fake GATT client.
+
+```bash
+python3 -B -m unittest discover -s firmware/tests -v
+```
+
 With PlatformIO installed, build from `firmware/`:
 
 ```bash
@@ -115,8 +122,7 @@ pio run -e wokwi
 
 Builds produce outputs under ignored `.pio/`. The `wokwi` environment is currently
 a display mock; it bypasses the live fetch path and does not validate BLE. Use the
-serial commands and simulator instructions in the firmware guide. Inspect/pin
-the toolchain and verify the diagram's matrix part before claiming simulator
+serial commands and simulator instructions in the firmware guide. Verify the diagram's matrix part before claiming simulator
 compatibility. Do not upload firmware as part of a build-only task.
 
 ## Change and context workflow

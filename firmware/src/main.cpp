@@ -1,18 +1,7 @@
-/*
-Purpose: Firmware entry point for ESP32.
-Responsibilities:
-- Initialize serial, connect to Wi‑Fi, and construct fetchers and display.
-- Fetch local readsb flights from the Pi and render.
-Configuration: UserConfiguration (location/filters/colors), TimingConfiguration (intervals),
-               WiFiConfiguration (SSID/password), HardwareConfiguration (display specs).
-*/
 #include <vector>
 #include <WiFi.h>
-#include <HTTPClient.h>
-#include <WiFiClientSecure.h>
 #include <stdlib.h>
-#include "config/UserConfiguration.h"
-#include "config/WiFiConfiguration.h"
+#include "Provisioning.h"
 #include "config/TimingConfiguration.h"
 #include "adapters/PiFlightFeed.h"
 #include "adapters/NeoMatrixDisplay.h"
@@ -177,39 +166,9 @@ void setup()
     renderMockFlight(0);
     showMockHelp();
     Serial.println("Type commands in the Wokwi serial monitor.");
-    return;
+#else
+    provisioning::begin(g_display);
 #endif
-
-    if (strlen(WiFiConfiguration::WIFI_SSID) > 0)
-    {
-        WiFi.mode(WIFI_STA);
-        g_display.displayMessage(String("WiFi: ") + WiFiConfiguration::WIFI_SSID);
-        WiFi.begin(WiFiConfiguration::WIFI_SSID, WiFiConfiguration::WIFI_PASSWORD);
-        Serial.print("Connecting to WiFi");
-        int attempts = 0;
-        while (WiFi.status() != WL_CONNECTED && attempts < 50)
-        {
-            delay(200);
-            Serial.print(".");
-            attempts++;
-        }
-        Serial.println();
-        if (WiFi.status() == WL_CONNECTED)
-        {
-            Serial.print("WiFi connected: ");
-            Serial.println(WiFi.localIP());
-            g_display.displayMessage(String("WiFi OK ") + WiFi.localIP().toString());
-            delay(3000);
-            g_display.showLoading();
-        }
-        else
-        {
-            Serial.println("WiFi not connected; proceeding without network");
-            g_display.displayMessage(String("WiFi FAIL"));
-        }
-    }
-
-    // Live operation uses only the configured local Pi.
 }
 
 void loop()
@@ -221,22 +180,27 @@ void loop()
         g_display.displayFlights(g_mockFlights);
     }
     delay(10);
-    return;
-#endif
-
+#else
+    if (provisioning::update(g_display))
+    {
+        delay(15);
+        return;
+    }
+    const auto &settings = provisioning::current();
     const unsigned long intervalMs = TimingConfiguration::FETCH_INTERVAL_SECONDS * 1000UL;
     const unsigned long now = millis();
     if (WiFi.status() != WL_CONNECTED)
     {
         g_flights.clear();
-        g_display.displayMessage("WiFi disconnected");
+        g_display.displayMessage("WiFi down: hold BOOT");
+        g_lastFetchMs = 0;
         delay(10);
         return;
     }
     if (g_lastFetchMs == 0 || now - g_lastFetchMs >= intervalMs)
     {
         g_lastFetchMs = now;
-        g_feed.fetchFlights(g_flights);
+        g_feed.fetchFlights(g_flights, settings.host, settings.port);
         Serial.print("Local Pi flights: ");
         Serial.println((int)g_flights.size());
     }
@@ -249,4 +213,5 @@ void loop()
     else
         g_display.displayFlights(g_flights);
     delay(10);
+#endif
 }

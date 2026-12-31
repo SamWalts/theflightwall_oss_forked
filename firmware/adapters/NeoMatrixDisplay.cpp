@@ -64,6 +64,11 @@ bool NeoMatrixDisplay::initialize()
     return true;
 }
 
+void NeoMatrixDisplay::setBrightness(uint8_t value)
+{
+    if (_matrix) _matrix->setBrightness(value);
+}
+
 void NeoMatrixDisplay::clear()
 {
     if (_matrix)

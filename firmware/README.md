@@ -11,10 +11,10 @@ Aircraft without callsigns or reference matches remain displayable using their h
 address. Local cards show identifier/type, barometric altitude/ground speed, and
 vertical speed; absent telemetry displays `?`.
 
-Set Wi-Fi in `config/WiFiConfiguration.h` and `RPI_BASE_URL` in
-`config/APIConfiguration.h` to the Pi's LAN address and port, for example
-`http://192.168.1.50:8080`. Use the IP if `.local` DNS is unavailable.
-Set display wiring/brightness in the hardware and user configuration headers.
+Use the [Bluetooth setup guide](provisioning.md) to set Wi-Fi and the Pi host
+and HTTP port after installing the firmware. The live feed reads the saved
+endpoint at boot. Use a LAN IP if local DNS is unavailable. Wiring stays in
+the hardware header, and the initial brightness can be dimmed over BLE.
 The first local feed uses all fresh positioned aircraft received by the Pi, capped
 at eight; the old compiled San Francisco location is not applied.
 
@@ -25,13 +25,10 @@ no-aircraft. The `wokwi` environment remains a display-only mock; it does not te
 the Pi HTTP adapter.
 
 This parser consumes the initial flat prototype, not the nested
-[M1 contract draft](../docs/api/README.md). Their shared `schema_version=1` does
-not imply compatibility. Canonical parsing and monotonic expiry remain M3 work.
+[M1 contract draft](../docs/api/README.md). Canonical parsing and monotonic expiry remain M3 work.
 
-Pi address and Wi-Fi are still compiled settings. NVS/BLE provisioning, geographic
-filtering, airline reference resolution, actual local logo assets, and full
-IAS/TAS display are follow-up milestones in the implementation plan. Hardware
-operation has not been validated by the Python tests.
+See the [board checklist](provisioning.md#physical-acceptance) for pairing,
+power-cycle and recovery checks.
 
 ### Build
 - PlatformIO project: see `platformio.ini`.

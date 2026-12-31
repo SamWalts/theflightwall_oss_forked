@@ -22,8 +22,7 @@ namespace APIConfiguration
     // Optional local Pi enrichment service (e.g. http://192.168.1.50:8080)
     static constexpr const char *PI_ENRICHMENT_BASE_URL = "";
 
-    // Production flight source. Use the Pi LAN IP if .local resolution is unavailable.
-    // No external fallback. BLE/NVS configuration will replace this compiled setting.
+    // Only excluded legacy adapters use this stub. The live feed uses NVS.
     static constexpr const char *RPI_BASE_URL = "http://raspberrypi.local:8080";
 
     // TLS behavior for external services

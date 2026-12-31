@@ -10,7 +10,7 @@ namespace UserConfiguration
     static const double RADIUS_KM = 10.0; // Search radius in km
 
     // Display customization
-    // Brightness controls overall display brightness (0-255)
+    // Initial display brightness. BLE can dim the wall within the 1–5 range.
     static const uint8_t DISPLAY_BRIGHTNESS = 5;
 
     // RGB color for all text rendering on the LED matrix

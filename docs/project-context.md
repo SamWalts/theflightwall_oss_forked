@@ -1,6 +1,6 @@
 # Project context and handoff
 
-Last updated: 2026-10-04. Original architecture-review baseline:
+Last updated: 2026-12-30. Original architecture-review baseline:
 `500a49c67a73bb4d9ea3da131115bdaf4db84dec`. Dev now includes main's initial
 local-feed commit `8418bdc974a15c813f567ef136ac1126e12e35e8` alongside its route
 implementation and M1 draft. Consult Git history for the resulting merge commit.
@@ -63,10 +63,11 @@ milestones when implementation changes; do not erase the source plan's history.
   checks are preserved from `dev`; usage remains in the root README.
 - Firmware: the live path polls the initial Pi feed and displays nullable altitude,
   GS and vertical rate plus connection/stale/empty messages. Cloud adapters remain
-  legacy source excluded from the build. Configuration is compiled in; canonical
-  parsing, monotonic expiry, selection by hex, BLE/NVS and local bitmaps are pending.
-- Toolchain: `espressif32` is unpinned; libraries use version ranges. Existing
-  physical `esp32dev` and display-only `wokwi` environments are configured.
+  legacy source excluded from the build. [BLE setup](../firmware/provisioning.md) now supplies
+  Wi-Fi, Pi host/port and brightness through versioned NVS. Canonical parsing,
+  monotonic expiry, selection by hex and local bitmaps are pending.
+- Toolchain: PlatformIO Espressif32 7.0.1, Arduino-ESP32 2.0.17, and exact
+  library versions in the firmware configuration. Both environments build locally.
   The active 64×32 Wokwi diagram matches the mock environment. The previous
   `dev` 160×32 diagram is retained as `firmware/diagram-160x32-reference.json`;
   its GPIO 13 wiring differs from the current mock's GPIO 5. The existing local
@@ -100,8 +101,16 @@ milestones when implementation changes; do not erase the source plan's history.
 Docker CLI/Buildx state needed `DOCKER_CONFIG=/tmp/flightwall-docker-config` during
 onboarding because the cloud home directory was read-only. Python 3.12 and Docker
 Compose are available in this workspace. PlatformIO Core 6.2.0 is now installed
-as recorded in the screen review below; firmware compilation remains blocked.
+as recorded in the screen review below; the previous cloud registry block is separate from the successful local builds.
 Live processes and temporary state must not be assumed to survive restoration.
+
+## Runtime setup evidence
+
+The ESP32 and Wokwi builds passed locally with the pinned dependencies. Four
+host tests passed, including a C++ replay of Python client packets, rollback
+and record decoding. Bleak 3.1.0 imported in an isolated environment. The first hardware task is the [BLE board checklist](../firmware/provisioning.md#physical-acceptance)
+with the real panel and a reachable LAN test feed. Pairing, Wi-Fi coexistence,
+reboot retention and actual port switching still need physical evidence.
 
 ## Next useful task
 
@@ -120,8 +129,8 @@ schema as a substitute for the production contract.
 
 M1 is a detailed checked draft, awaiting final freeze/runtime evidence. M2/M3 have
 initial prototypes, M4 has its independent route slice, and all remain partial.
-Other migration milestones remain planned, with observed-event work deferred in M8. Pi access,
-actual board/wiring, pinned provisioning support, and approved data/asset artifacts
+M5 has a compiled provisioning implementation awaiting hardware validation, with observed-event work deferred in M8. Pi access,
+actual board/wiring, physical BLE validation, and approved data/asset artifacts
 remain integration prerequisites, not reasons to request flight API secrets.
 
 Reference files prepared during validation live only under `/tmp/flightwall-vrs-validation`
@@ -175,6 +184,12 @@ and exports. Next: implement M2/M3 v2 and continue receiver/hardware acceptance.
 
 
 ## Handoff maintenance
+
+The [manual integration test plan](manual-integration-test-plan.md) separates
+Docker enrichment checks, Pi flight-feed replay, physical ESP32 checks and
+Product Owner screen review. It is a test procedure; execution and hardware
+acceptance remain to be recorded. The next step is to run the fixture stack and
+record API results, then test the Pi feed on the device when available.
 
 After each substantive task, replace stale status rather than appending a chat log.
 Record the commit/files affected, completed milestone criteria, checks actually

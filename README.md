@@ -1,7 +1,8 @@
 > Local migration has begun: the live ESP32 firmware now uses the Pi's
 > `/v1/flights` endpoint without OpenSky/AeroAPI/CDN fallback. See
 > [firmware setup](firmware/README.md) and the [local feed contract](docs/local-flight-api.md).
-> The cloud setup instructions below describe the legacy implementation.
+> [Set up Wi-Fi and the Pi over Bluetooth](firmware/provisioning.md) after the
+> initial firmware install. The cloud instructions below describe the legacy build.
 
 # TheFlightWall
 
@@ -103,7 +104,7 @@ Optional local enrichment:
 
 ### Set your WiFi
 
-Enter your WiFi credentials into `WIFI_SSID` and `WIFI_PASSWORD` in [WiFiConfiguration.h](firmware/config/WiFiConfiguration.h)
+For the live LAN firmware, follow the [BLE setup guide](firmware/provisioning.md).
 
 ### Set your location
 
@@ -121,16 +122,15 @@ The firmware can be built and uploaded to the ESP32 using [PlatformIO](https://p
    - Install [VS Code](https://code.visualstudio.com/)
    - Add the [PlatformIO IDE extension](https://platformio.org/install/ide?install=vscode)
 
-2. **Configure your settings**:
-   - Add your API keys to [APIConfiguration.h](firmware/config/APIConfiguration.h)
-   - Add your WiFi credentials to [WiFiConfiguration.h](firmware/config/WiFiConfiguration.h)
-   - Set your location (and optional display preferences) in [UserConfiguration.h](firmware/config/UserConfiguration.h)
-   - Adjust display hardware (pin, tile layout) in [HardwareConfiguration.h](firmware/config/HardwareConfiguration.h)
+2. **Check the live firmware settings**:
+   - Verify the BOOT input and display wiring in [HardwareConfiguration.h](firmware/config/HardwareConfiguration.h).
+   - Back up any existing SPIFFS files before the first upload. BLE uses a larger application partition.
 
 3. **Build and upload**:
    - Open the `firmware` folder in PlatformIO
    - Connect your ESP32 via USB
    - Click the "Upload" button (→) in the PlatformIO toolbar
+   - After upload, [pair the wall and configure its network](firmware/provisioning.md).
 
 ### macOS flight count logger
 
@@ -177,8 +177,9 @@ You can run a mock LED display without hardware using Wokwi:
 
 ### Customization
 
-- **Brightness**: Controls overall display brightness (0–255)
-  - Edit `DISPLAY_BRIGHTNESS` in [UserConfiguration.h](firmware/config/UserConfiguration.h)
+- **Brightness**: The live firmware accepts levels 1–5 through
+  [Bluetooth setup](firmware/provisioning.md#later-changes). The initial value
+  comes from [UserConfiguration.h](firmware/config/UserConfiguration.h).
 - **Text color**: RGB values used for all text/borders
   - Edit `TEXT_COLOR_R`, `TEXT_COLOR_G`, `TEXT_COLOR_B` in [UserConfiguration.h](firmware/config/UserConfiguration.h)
 

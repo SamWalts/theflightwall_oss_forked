@@ -4,6 +4,9 @@
 
 namespace HardwareConfiguration
 {
+    // Active low. Press after boot to avoid entering the ROM loader.
+    static const uint8_t SETUP_PIN = 0;
+
     // Display configuration (FastLED NeoMatrix)
 #if defined(WOKWI_DISPLAY_MOCK)
     static const uint8_t DISPLAY_PIN = 5; // Matches Wokwi diagram.json

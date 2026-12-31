@@ -48,7 +48,7 @@ with the cloud flight adapters disabled; that gate alone is not the full release
 | [Simulator](flightwall_sim/simulator.py) | Its `/v1/flights` on port 8090 assembles synthetic aircraft from individual lookup requests. A failed poll retains the previous payload. | Consume the production contract and expire stale data instead of presenting old cards indefinitely. |
 | [Firmware entrypoint](firmware/src/main.cpp) and [Pi adapter](firmware/adapters/PiFlightFeed.cpp) | Poll the prototype Pi feed, retain aircraft without callsigns/references, and exclude cloud adapters from the build. | Adopt M1 parsing, source ages/progress, monotonic expiry, selection by hex and retry/backoff; prove the physical local path. |
 | [Flight model](firmware/models/FlightInfo.h) and [renderer](firmware/adapters/NeoMatrixDisplay.cpp) | Local cards include altitude, GS and vertical rate with unknown fallbacks; connection/stale/empty messages exist. Legacy mock cards use a text logo badge. | Add canonical provenance, expiry, IAS/TAS and ground-state semantics, approved bitmap assets and final pages. |
-| [PlatformIO configuration](firmware/platformio.ini) | `espressif32` is unpinned and library dependencies use version ranges. | Select and record tested toolchain versions before choosing BLE provisioning APIs. |
+| [PlatformIO configuration](firmware/platformio.ini) | Pins Espressif32 7.0.1 and libraries for Arduino-ESP32 2.0.17. | Verify pairing and coexistence on the actual board. |
 | [Hardware configuration](firmware/config/HardwareConfiguration.h) and [Wokwi diagram](firmware/diagram.json) | Physical target is 160×32; mock is 64×32. Renderer uses tiled mapping in both. | Verify supported Wokwi parts and separate its pixel mapping from physical wiring. |
 | [systemd templates](pi_enrichment/systemd/flightwall-enrichment.service) | Assume user `pi`, fixed paths, and a loopback tar1090 URL. | Discover actual Pi paths/user/permissions before adapting deployment files. |
 
@@ -256,12 +256,11 @@ constants in hardware configuration. Commit candidate Wi-Fi settings only after
 a successful connection, preserving the last working configuration. Pi availability
 is a separate state and must not cause valid Wi-Fi credentials to be discarded.
 
-Select supported Espressif provisioning APIs after toolchain versions are pinned.
-BLE must work before Wi-Fi and while the Pi is down. Require authenticated pairing
-or per-device proof of possession plus a physical, time-limited setup window.
-Provide a local reference client supporting custom Pi host/port as well as Wi-Fi,
-bounded/fragmented messages, reboot persistence, and a documented recovery/reset
-path. Never log or read back passwords. Verify this on real hardware.
+The [physical setup flow](firmware/provisioning.md) uses ESP-IDF Bluedroid,
+a display passkey and a two-minute window entered by holding and releasing BOOT.
+The local client sends Wi-Fi and Pi host/port independently through authenticated
+GATT writes. Setup runs in its own boot without flight polling. Real-board
+pairing, recovery, persistence and coexistence remain acceptance items.
 
 Convert individually approved source logos during maintenance to 24×24 RGB565,
 row-major pixels, most-significant byte first, with transparency composited onto

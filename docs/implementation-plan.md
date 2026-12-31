@@ -17,14 +17,14 @@ Do not start a later milestone by silently dropping earlier acceptance criteria.
 
 ## M0 — Establish the receiver and toolchain baseline
 
-Status: planned. Original plan: preparation for steps 1, 2, and 9.
+Status: partial. Firmware builds pass locally. Receiver and board evidence remains open.
 
 - [ ] Record actual Pi model/RAM, service user, readsb service, decoder JSON path,
   receiver coordinates, export cadence, and SDR ownership when access is available.
 - [ ] Capture privacy-safe receiver samples for contract/replay work; use synthetic
   samples meanwhile so missing Pi access does not block independent development.
 - [ ] Verify physical ESP32 board, matrix wiring, and available memory.
-- [ ] Select and pin tested PlatformIO platform/library versions before introducing
+- [x] Select and pin tested PlatformIO platform/library versions before introducing
   BLE dependencies; record the Arduino core and provisioning API compatibility.
 - [ ] Establish the existing importer/Docker baseline and physical/mock firmware
   build status without changing unrelated source behavior.
@@ -118,7 +118,7 @@ Original plan: step 7 and the minimal portion of step 8.
 Done when: deterministic fixtures drive the firmware correctly and, when hardware
 is available, one real local aircraft appears on the wall without cloud requests.
 Temporary integration configuration must not commit real Wi-Fi credentials.
-Full runtime provisioning and final visuals are still required by M5/M6.
+M5 still requires physical provisioning checks. M6 covers the final visuals.
 
 ## M4 — Complete offline aircraft, operator, and route enrichment
 
@@ -153,16 +153,20 @@ optional until licensed.
 
 ## M5 — Add persistent runtime settings and BLE provisioning
 
-Status: planned. Depends on M0 toolchain, M1 settings semantics, and M3 integration.
+Status: partial. The [BLE setup client and firmware](../firmware/provisioning.md)
+build against the current v1 path. Board acceptance remains open.
 Original plan: step 2.
 
-- [ ] Implement versioned NVS settings with validation, staged writes, migration,
-  last-working Wi-Fi recovery, and a documented reset path.
-- [ ] Provision Wi-Fi and custom Pi host/port through authenticated BLE in a
-  physical, time-limited setup window; enforce bounds/fragmentation handling.
-- [ ] Supply an open-source local reference client and usage instructions.
-- [ ] Keep setup usable without Wi-Fi or Pi availability; never read back/log secrets.
-- [ ] Test pure configuration logic and record real-board BLE/coexistence results.
+- [x] Add validated, versioned NVS settings, staged Wi-Fi trials, network-only
+  record migration and a physical reset path.
+- [x] Implement passkey-authenticated BLE, physical activation, a two-minute
+  window and bounded writes for Wi-Fi, Pi host/port and brightness.
+- [x] Supply the local reference client and instructions.
+- [x] Test configuration parsing, persistence encoding, failure recovery and
+  client/firmware packet compatibility on the host.
+- [ ] Verify on real hardware that setup works with Wi-Fi and Pi down, pairing
+  rejects unauthorized clients, secrets stay private, Wi-Fi and BLE coexist,
+  failed edits recover, and saved settings survive power loss.
 
 Done when: changes survive reboot, invalid settings recover, and Pi port changes
 work without reflashing. Wokwi cannot satisfy the real BLE acceptance gate.

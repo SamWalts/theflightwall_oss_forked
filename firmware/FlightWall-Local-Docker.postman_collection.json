@@ -1,0 +1,314 @@
+{
+  "info": {
+    "name": "FlightWall Local Docker API Checks",
+    "description": "Postman GET requests and response assertions for the FlightWall fixture Docker stack. Start the stack with: docker compose -f docker-compose.yml -f docker/compose.test.yml up --build -d --wait",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Pi - Health",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "health"
+          ]
+        },
+        "description": "Checks that the enrichment API is serving. With the bundled Docker fixture and no receiver, receiver_status is expected to be unavailable."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON response\", function () { pm.response.to.be.json; });",
+              "const body = pm.response.json();",
+              "pm.test(\"Service is healthy and fixture database is loaded\", function () {",
+              "  pm.expect(body.status).to.eql(\"ok\");",
+              "  pm.expect(body.db_exists).to.eql(true);",
+              "  pm.expect(body.stale).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pi - Metadata",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/v1/meta",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "v1",
+            "meta"
+          ]
+        },
+        "description": "The test fixture imports three synthetic aircraft records."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON response\", function () { pm.response.to.be.json; });",
+              "const body = pm.response.json();",
+              "pm.test(\"Three fixture records imported\", function () {",
+              "  pm.expect(body.schema_version).to.eql(1);",
+              "  pm.expect(body.row_count).to.eql(3);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pi - Known aircraft",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/v1/aircraft/A1B2C3",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "v1",
+            "aircraft",
+            "A1B2C3"
+          ]
+        },
+        "description": "Looks up the synthetic A1B2C3 record from the fixture CSV."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON response\", function () { pm.response.to.be.json; });",
+              "const body = pm.response.json();",
+              "pm.test(\"Known aircraft is enriched\", function () {",
+              "  pm.expect(body.found).to.eql(true);",
+              "  pm.expect(body.adsb_icao).to.eql(\"A1B2C3\");",
+              "  pm.expect(body.registration).to.eql(\"N123AB\");",
+              "  pm.expect(body.operator_name).to.eql(\"TEST UNITED\");",
+              "  pm.expect(body.aircraft_model).to.eql(\"737-800\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pi - Unknown aircraft",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/v1/aircraft/FFFFFF",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "v1",
+            "aircraft",
+            "FFFFFF"
+          ]
+        },
+        "description": "Checks the normal not-found response for an ICAO absent from the fixture."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON response\", function () { pm.response.to.be.json; });",
+              "const body = pm.response.json();",
+              "pm.test(\"Unknown aircraft returns an empty lookup\", function () {",
+              "  pm.expect(body.found).to.eql(false);",
+              "  pm.expect(body.adsb_icao).to.eql(\"FFFFFF\");",
+              "  pm.expect(body.registration).to.eql(\"\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pi - Receiver flights",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8080/v1/flights",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "v1",
+            "flights"
+          ]
+        },
+        "description": "Checks the Pi flight endpoint. The Docker fixture stack has no readsb receiver, so it should return HTTP 200 with receiver_status unavailable and an empty flights array."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON response\", function () { pm.response.to.be.json; });",
+              "const body = pm.response.json();",
+              "pm.test(\"No-receiver state is reported clearly\", function () {",
+              "  pm.expect(body.schema_version).to.eql(1);",
+              "  pm.expect(body.receiver_status).to.eql(\"unavailable\");",
+              "  pm.expect(body.flights).to.be.an(\"array\").that.is.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulator - Enriched flights",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8090/v1/flights",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "v1",
+            "flights"
+          ]
+        },
+        "description": "Checks all three simulator sample aircraft against the synthetic registry fixture."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON response\", function () { pm.response.to.be.json; });",
+              "const body = pm.response.json();",
+              "pm.test(\"All three sample flights are enriched\", function () {",
+              "  pm.expect(body.source).to.eql(\"flightwall_sim\");",
+              "  pm.expect(body.source_count).to.eql(3);",
+              "  pm.expect(body.flights).to.have.lengthOf(3);",
+              "  body.flights.forEach(function (flight) { pm.expect(flight.found).to.eql(true); });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Simulator - Current display card",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8090/v1/display/current",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8090",
+          "path": [
+            "v1",
+            "display",
+            "current"
+          ]
+        },
+        "description": "Checks the JSON card presented by the display simulator."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON response\", function () { pm.response.to.be.json; });",
+              "const body = pm.response.json();",
+              "pm.test(\"Display card shows the first sample flight\", function () {",
+              "  pm.expect(body.line_1).to.eql(\"UAL123\");",
+              "  pm.expect(body.line_2).to.eql(\"TEST UNITED\");",
+              "  pm.expect(body.line_3).to.eql(\"A1B2C3:737-800\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

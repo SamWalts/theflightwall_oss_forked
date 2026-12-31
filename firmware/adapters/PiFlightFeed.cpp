@@ -2,9 +2,8 @@
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
-#include "config/APIConfiguration.h"
 
-bool PiFlightFeed::fetchFlights(std::vector<FlightInfo> &flights)
+bool PiFlightFeed::fetchFlights(std::vector<FlightInfo> &flights, const char *host, uint16_t port)
 {
     flights.clear();
     _status = Status::Unavailable;
@@ -14,7 +13,7 @@ bool PiFlightFeed::fetchFlights(std::vector<FlightInfo> &flights)
     http.setConnectTimeout(1000);
     http.setTimeout(2000);
     // Redirects remain disabled; the local feed has no cloud fallback.
-    if (!http.begin(String(APIConfiguration::RPI_BASE_URL) + "/v1/flights"))
+    if (!http.begin(String("http://") + host + ":" + port + "/v1/flights"))
         return false;
     const int code = http.GET();
     const int length = http.getSize();
